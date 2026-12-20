@@ -1,297 +1,577 @@
 <!DOCTYPE html>
-<html>
-
+<html lang="th">
 <head>
-    <title> my profile</title>
-    <style>
-        body{
-            background-color : green;
-            color : white;
-            font-family:  Arial;
-            text-align: center;
-            padding-top: 50px;
-        
-        }
-        img{
-            width: 200px;
-            border-radius: 100%;
-            border: 5px solid white;
-        }
-        .card{
-            background: rgb(56, 164, 236);
-            width: 400px;
-            margin: auto;
-            padding: 90px;
-            border-radius: 90px;
-        }
-        h1{
-            color :cyan;
-            border: none;
-            padding: 10px 20px;
-            border-radius: 30px;
-            cursor: pointer;
-            font-size: 16px;
-        
-
-            
-        }
-        button:hover{
-            background:white;
-
-        }
-        </style>
-
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ระบบจองห้องพักออนไลน์</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --content: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-text: #ffffff;
+      --ok: #15803d;
+      --ok-bg: #dcfce7;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --err: #b91c1c;
+      --err-bg: #fee2e2;
+      --info: #1d4ed8;
+      --info-bg: #dbeafe;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Leelawadee UI", "Noto Sans Thai", "Segoe UI", Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .container { max-width: 1120px; margin: 0 auto; padding: 20px 16px 40px; }
+    header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+    h1 { margin: 0; font-size: 20px; }
+    h2 { margin: 0; font-size: 17px; }
+    .subtitle { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+    .header-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 12px; font-weight: 600;
+      padding: 3px 10px; border-radius: 999px;
+      border: 1px solid transparent;
+    }
+    .badge-ok { background: var(--ok-bg); color: var(--ok); border-color: #bbf7d0; }
+    .badge-warn { background: var(--warn-bg); color: var(--warn); border-color: #fde68a; }
+    .badge-err { background: var(--err-bg); color: var(--err); border-color: #fecaca; }
+    .badge-info { background: var(--info-bg); color: var(--info); border-color: #bfdbfe; }
+    .badge-muted { background: #e2e8f0; color: #475569; border-color: #cbd5e1; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+    .btn {
+      font: inherit; font-size: 13px; font-weight: 600;
+      padding: 8px 14px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--content); color: var(--text);
+      cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      transition: background .15s, opacity .15s;
+    }
+    .btn:hover { background: #e2e8f0; }
+    .btn-primary { background: var(--primary); color: var(--primary-text); border-color: var(--primary); }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .notice {
+      padding: 10px 14px; border-radius: 12px; border: 1px solid transparent;
+      font-size: 13px; margin-bottom: 16px; display: none;
+    }
+    .notice.show { display: block; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 16px; overflow-x: auto; }
+    .tab-btn {
+      font: inherit; font-size: 14px; font-weight: 600;
+      padding: 9px 16px; border-radius: 12px;
+      border: 1px solid var(--border); background: var(--card); color: var(--text);
+      cursor: pointer; white-space: nowrap;
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+    .filters {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    label.field { display: flex; flex-direction: column; gap: 5px; font-size: 12px; font-weight: 600; color: var(--muted); }
+    input, select {
+      font: inherit; font-size: 14px; font-weight: 400; color: var(--text);
+      padding: 8px 10px; border-radius: 9px;
+      border: 1px solid var(--border); background: var(--content); width: 100%;
+    }
+    input:focus, select:focus { outline: 2px solid #93c5fd; border-color: var(--primary); }
+    .rooms-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 16px;
+      margin-top: 16px;
+    }
+    .room-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+    .room-art {
+      height: 148px; border-radius: 12px; border: 1px solid var(--border);
+      background: linear-gradient(135deg, #dbeafe, #e0f2fe);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+      color: var(--primary); font-weight: 700; font-size: 13px; overflow: hidden;
+    }
+    .room-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .room-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .room-meta { font-size: 12px; color: var(--muted); font-family: monospace; }
+    .room-desc { font-size: 13px; color: var(--muted); margin: 0; }
+    .room-foot {
+      border-top: 1px solid var(--border); padding-top: 12px;
+      display: flex; align-items: flex-end; justify-content: space-between; gap: 10px;
+    }
+    .price { font-size: 20px; font-weight: 700; color: var(--primary); }
+    .price small { font-size: 12px; font-weight: 400; color: var(--muted); }
+    .est { font-size: 12px; color: var(--muted); }
+    .hidden { display: none !important; }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
+      display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+    }
+    .modal {
+      background: var(--card); border: 1px solid var(--border); border-radius: 18px;
+      width: 100%; max-width: 500px; max-height: 92vh; overflow-y: auto; padding: 22px;
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 14px; }
+    .form-grid { display: grid; gap: 12px; }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 520px) { .two-col { grid-template-columns: 1fr; } }
+    .summary-box {
+      background: var(--content); border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .receipt-row { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; font-size: 14px; }
+    .lookup-item {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 16px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+    }
+  </style>
 </head>
 <body>
-    <div class="card">
-        <img src="https://cdn.discordapp.com/attachments/1131576517412007937/1510308251840024747/image.png?ex=6a1c57ab&is=6a1b062b&hm=7367ef535944e1a7e3bdeba040cf79e5ac92f44138eecf940844477ffeb384f8&">
-        <h1 id="name">dExter</h1>
-        <p>อายุ 10 ปี</p>
-        <p id="text">กำลังฝึกเขียนเว็บไซต์</p>
-        <p>ชอบเล่นเกม Roblox</p>
-        <button>ติดต่อสอบถาม</button><p>0871169362</p>
-        <button onclick="hello()">ติดตาม
-        </button>
-        <button onclick="changeText()">เปลี่ยนข้อความ</button><Br>
-        <button onclick="darkMode()"> Dark Mode </button><Br>
-        <button onclick="ChangeText()">เปลี่ยนชื่อ</button>
-        <script>function changeText(){
-            document.getElementById("text").innerHTML = "ข้อความถูกเปลี่ยนแล้ว";
-        }           
-
-        </script>
-                    <p>สนับนสนุนค่าขนมฟอเรน</p><button>test</button>
-    </div>
-    <script>
-        function hello(){
-            alert("ทดสอบระบบbotton");
-        }
-    </script>
-    <script>
-        function darkMode(){
-            document.body.style.background = "black"
-        }
-    </script>
-    <script>
-        function ChangeText(){
-            document.getElementById("name").innerHTML = "James doak";
-
-        }
-    </script>
-    <h2 id="hello">Hello</h2>
-    <button onclick="changeHello()">เปลี่ยนhello
-    </button>
-    <script>
-        function changeHello(){
-            document.getElementById("hello").innerHTML = "เปลี่ยนแล้ว"
-        }
-    </script>
-    <head>
-        <title>popup Image</title>
-        <style>
-            body{
-                background: #222;
-                text-align: center;
-                padding-top: 100px;
-                font-family: Arial;
-                        }
-                        button{
-                            padding: 15px 25px;
-                            font-size: 18px;
-                            border: none;
-                            border-radius: 10px;
-                            cursor: pointer;
-                        }
-                        #popup{
-                            display: none;
-                            position: fixed;
-                            top:0;
-                            left:0;
-                            width: 100%;
-                            height:100%;
-                            background: rgba(0,0,0,0.8);
-
-                        }
-                        #popup img{
-                            width: 300px;
-                            margin-top: 100px;
-                            border-radius: 20px;
-                    
-                        }
-                            .popup-box{
-                                background:white;
-                                width:300px;
-                                margin:100px auto;
-                                padding:20px;
-                                border-radius:20px;
-                                position:relative;
-                            }
-                            .close{
-                                color:black;
-                                position:absolute;
-                                right:15px;
-                                top: 10px;
-                                font-size: 25px;
-                                cursor:pointer;
-                            }
-        </style>
-    </head>
-    
-        <button onclick="showPopup()">ทดสอบpopup</button>
-        <div id="popup">
-            <div class="popup-box">
-                <span class="close"
-                onclick="closePopup()">
-                x
-                </span>
-            <!--คิวอาร์โค้ดน้องปอ-->
-            <img
-            src="https://cdn.discordapp.com/attachments/1437076013061242922/1504201779271958569/20260514_022040.jpg?ex=6a0f5b12&is=6a0e0992&hm=f3a9e13d46e86989c28f37a7a1bd0119d103b5e99893b699f4d0f6c4f1b2d9a0&">
-            </div>
+  <div class="container">
+    <header>
+      <div>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;">
+          <h1>ระบบจองห้องพักออนไลน์</h1>
+          <span id="statusBadge" class="badge badge-info"><span class="dot"></span>กำลังเชื่อมต่อ...</span>
         </div>
-            <script>
-                function showPopup(){
-                    document.getElementById("popup").style.display ="block"
-                }
-                function closePopup(){
-                    document.getElementById("popup").style.display =
-                    "none"
-                }
-            </script>
-            <!-- Music Player -->
-            <div>
-                <label for="songSelect">เลือกเพลง:</label>
-                <select id="songSelect" onchange="changeSong()">
-                    <option value="https://cdn.discordapp.com/attachments/1506359994340212807/1506686669716455666/PURPEECH_-_Fear_Official_MV.mp3?ex=6a0f2ace&is=6a0dd94e&hm=e91758d7551ff0cd405c5cb8d4c4bd6345afcced280384835c31c26d840fcc50&">กลัวว่าวันหนึ่งฉันจะไม่เสียใจ</option>
-                    <option value="https://cdn.discordapp.com/attachments/1506359994340212807/1506692031181750455/420.Big_Ass-.mp3?ex=6a0f2fcd&is=6a0dde4d&hm=4b6ca7d3cfaf2c4f7894efbd449131dc21f29354fb011e8916270fbfb43f7952&">พรมลิขิต</option>
-                    <option value="https://cdn.discordapp.com/attachments/1506359994340212807/1506692517498982585/233._-__OFFICIAL_MV.mp3?ex=6a0f3041&is=6a0ddec1&hm=73f7de4c1b31bb773eccb5aea55a13cf15972348d7a3c2f2b936e84d3c9e14ea&">อยากได้ยินว่ารักกัน
-                    </option>
-                </select>
+        <p class="subtitle">เชื่อมต่อ Google Sheets (`รายการห้องพัก`) ผ่าน Google Apps Script</p>
+      </div>
+      <div class="header-actions">
+        <button id="reloadBtn" type="button" class="btn">รีเฟรชข้อมูล</button>
+        <a href="admin.html" class="btn btn-primary">ไปหน้าแอดมิน →</a>
+      </div>
+    </header>
+
+    <div id="notice" class="notice"></div>
+
+    <div class="tabs">
+      <button type="button" class="tab-btn active" data-view="browse">ค้นหาและจองห้องพัก</button>
+      <button type="button" class="tab-btn" data-view="lookup">ตรวจสอบสถานะการจอง</button>
+    </div>
+
+    <section id="view-browse">
+      <div class="card">
+        <div class="filters">
+          <label class="field">วันเช็กอิน
+            <input id="checkIn" type="date" value="2026-12-22" />
+          </label>
+          <label class="field">วันเช็กเอาต์
+            <input id="checkOut" type="date" value="2026-12-24" />
+          </label>
+          <label class="field">จำนวนผู้เข้าพัก (ขั้นต่ำ)
+            <select id="guestFilter">
+              <option value="1">1 ท่านขึ้นไป</option>
+              <option value="2" selected>2 ท่านขึ้นไป</option>
+              <option value="3">3 ท่านขึ้นไป</option>
+              <option value="4">4 ท่านขึ้นไป</option>
+            </select>
+          </label>
+          <label class="field">ประเภทห้องพัก
+            <select id="typeFilter">
+              <option value="all">ทุกประเภท</option>
+            </select>
+          </label>
+        </div>
+        <div id="searchSummary" style="font-size:13px;color:var(--muted);border-top:1px solid var(--border);padding-top:10px;"></div>
+      </div>
+
+      <div id="roomsList" class="rooms-grid"></div>
+    </section>
+
+    <section id="view-lookup" class="hidden">
+      <div class="card" style="margin-bottom:14px;">
+        <h2>ตรวจสอบสถานะการจองของคุณ</h2>
+        <p class="subtitle" style="margin-bottom:12px;">กรอกรหัสจอง (เช่น BK20261218090001) หรือเบอร์โทรศัพท์ที่ใช้จอง</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <input id="lookupInput" type="search" placeholder="รหัสจอง หรือ เบอร์โทร..." style="flex:1;min-width:220px;" />
+          <button id="lookupBtn" type="button" class="btn btn-primary">ค้นหา</button>
+        </div>
+      </div>
+      <div id="lookupResults" style="display:grid;gap:12px;"></div>
+    </section>
+  </div>
+
+  <div id="bookingModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <div id="modalMeta" class="room-meta"></div>
+          <h2 id="modalTitle">จองห้องพัก</h2>
+        </div>
+        <button id="closeModalBtn" type="button" class="btn">ปิด</button>
+      </div>
+
+      <form id="bookingForm" class="form-grid">
+        <div class="two-col">
+          <label class="field">วันเช็กอิน *
+            <input id="mCheckIn" type="date" required />
+          </label>
+          <label class="field">วันเช็กเอาต์ *
+            <input id="mCheckOut" type="date" required />
+          </label>
+        </div>
+        <div id="mPriceSummary" class="summary-box"></div>
+        <label class="field">ชื่อ-นามสกุล ผู้เข้าพัก *
+          <input id="mGuestName" type="text" required placeholder="เช่น สมหญิง รักดี" />
+        </label>
+        <div class="two-col">
+          <label class="field">เบอร์โทรศัพท์ *
+            <input id="mGuestPhone" type="tel" required placeholder="0812345678" />
+          </label>
+          <label class="field">อีเมล (ถ้ามี)
+            <input id="mGuestEmail" type="email" placeholder="example@email.com" />
+          </label>
+        </div>
+        <label class="field">ลิงก์สลิปโอนเงิน (ถ้ามี)
+          <input id="mSlipUrl" type="url" placeholder="https://drive.google.com/..." />
+        </label>
+        <div id="mError" class="notice badge-err" style="margin:0;"></div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;padding-top:6px;">
+          <button id="cancelModalBtn" type="button" class="btn">ยกเลิก</button>
+          <button id="submitBtn" type="submit" class="btn btn-primary">ยืนยันการจองห้องพัก</button>
+        </div>
+      </form>
+
+      <div id="receiptView" class="hidden" style="display:grid;gap:14px;">
+        <div class="badge-ok" style="padding:14px;border-radius:12px;border:1px solid #bbf7d0;text-align:center;">
+          <strong>ส่งคำขอจองสำเร็จ!</strong><br />
+          <span style="font-size:12px;">บันทึกการจองไปยัง Google Sheet แท็บ Bookings เรียบร้อยแล้ว</span>
+        </div>
+        <div id="receiptDetails" style="background:var(--content);border:1px solid var(--border);border-radius:12px;padding:14px;"></div>
+        <div style="display:flex;justify-content:space-between;gap:8px;">
+          <button id="copyIdBtn" type="button" class="btn">คัดลอกรหัสจอง</button>
+          <button id="doneReceiptBtn" type="button" class="btn btn-primary">กลับหน้าหลัก</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = 'https://script.google.com/macros/s/AKfycbyFdqSl6hGIYL1nTat2rRFOHgBTbWLoA1u8ueI9UxIj70lmRkN7cTqOynEU7Scj9Ath/exec';
+    const STATUS_BADGE = {
+      'รอยืนยัน': 'badge-warn',
+      'ยืนยันแล้ว': 'badge-info',
+      'เข้าพักแล้ว': 'badge-ok',
+      'เช็กเอาต์': 'badge-muted',
+      'ยกเลิก': 'badge-err'
+    };
+    let state = { rooms: [], bookings: [], selectedRoom: null, lastBookingId: '' };
+
+    function esc(v) {
+      return String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+    }
+    function fmt(n) { return Number(n || 0).toLocaleString('th-TH'); }
+    function nightsBetween(ci, co) {
+      if (!ci || !co) return 0;
+      const d = Math.round((new Date(co + 'T00:00:00+07:00') - new Date(ci + 'T00:00:00+07:00')) / 86400000);
+      return isNaN(d) ? 0 : d;
+    }
+    function findConflict(roomId, ci, co) {
+      if (!ci || !co || ci >= co) return null;
+      return state.bookings.find(b =>
+        String(b.room_id) === String(roomId) &&
+        b.status !== 'ยกเลิก' &&
+        String(b.check_in) < co &&
+        String(b.check_out) > ci
+      ) || null;
+    }
+    function showNotice(msg, kind = 'info') {
+      const el = document.getElementById('notice');
+      el.className = `notice show badge-${kind}`;
+      el.textContent = msg;
+    }
+
+    async function loadData() {
+      const badge = document.getElementById('statusBadge');
+      const btn = document.getElementById('reloadBtn');
+      btn.disabled = true;
+      badge.className = 'badge badge-info';
+      badge.innerHTML = '<span class="dot"></span>กำลังโหลดข้อมูล...';
+      try {
+        const res = await fetch(`${API_URL}?action=dashboard`);
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || 'API ตอบกลับผิดพลาด');
+        state.rooms = Array.isArray(data.rooms) ? data.rooms : [];
+        state.bookings = Array.isArray(data.bookings) ? data.bookings : [];
+        badge.className = 'badge badge-ok';
+        badge.innerHTML = '<span class="dot"></span>เชื่อมต่อ Google Sheet แล้ว';
+        populateTypes();
+        renderRooms();
+        document.getElementById('notice').classList.remove('show');
+      } catch (err) {
+        badge.className = 'badge badge-err';
+        badge.innerHTML = '<span class="dot"></span>เชื่อมต่อไม่สำเร็จ';
+        showNotice(`ไม่สามารถดึงข้อมูลจาก Apps Script ได้: ${err.message} (ตรวจสิทธิ์ Deploy เป็น "ทุกคน / Anyone" และเปิดผ่านเบราว์เซอร์ที่ต่ออินเทอร์เน็ต)`, 'err');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function populateTypes() {
+      const sel = document.getElementById('typeFilter');
+      const prev = sel.value;
+      const types = [...new Set(state.rooms.map(r => r.room_type).filter(Boolean))];
+      sel.innerHTML = `<option value="all">ทุกประเภท</option>` + types.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join('');
+      if (types.includes(prev)) sel.value = prev;
+    }
+
+    function renderRooms() {
+      const ci = document.getElementById('checkIn').value;
+      const co = document.getElementById('checkOut').value;
+      const nights = nightsBetween(ci, co);
+      const minG = Number(document.getElementById('guestFilter').value) || 1;
+      const typeF = document.getElementById('typeFilter').value;
+      const filtered = state.rooms.filter(r =>
+        (typeF === 'all' || r.room_type === typeF) && (Number(r.capacity) || 0) >= minG
+      );
+      const valid = nights > 0;
+      const avail = valid ? filtered.filter(r => r.status !== 'ปิดปรับปรุง' && !findConflict(r.room_id, ci, co)).length : 0;
+      document.getElementById('searchSummary').innerHTML = valid
+        ? `พัก <strong>${nights} คืน</strong> (${esc(ci)} → ${esc(co)}) · พบ ${filtered.length} ห้อง · พร้อมจอง <strong style="color:var(--ok);">${avail} ห้อง</strong>`
+        : `<span style="color:var(--err);">กรุณาเลือกวันเช็กเอาต์ให้อยู่หลังวันเช็กอิน</span>`;
+
+      const list = document.getElementById('roomsList');
+      if (!filtered.length) {
+        list.innerHTML = `<div class="card" style="grid-column:1/-1;text-align:center;color:var(--muted);">ไม่พบห้องพักตามเงื่อนไขที่เลือก</div>`;
+        return;
+      }
+      list.innerHTML = filtered.map(r => {
+        const maint = r.status === 'ปิดปรับปรุง';
+        const conflict = valid && !maint ? findConflict(r.room_id, ci, co) : null;
+        const canBook = valid && !maint && !conflict;
+        let bClass = 'badge-ok', bText = 'ว่างพร้อมจอง';
+        if (maint) { bClass = 'badge-err'; bText = 'ปิดปรับปรุง'; }
+        else if (conflict) { bClass = 'badge-warn'; bText = 'ถูกจองแล้วช่วงนี้'; }
+        else if (!valid) { bClass = 'badge-muted'; bText = 'เลือกวันที่ก่อน'; }
+        const total = valid ? nights * (Number(r.price_per_night) || 0) : Number(r.price_per_night) || 0;
+        const art = r.image_url
+          ? `<div class="room-art"><img src="${esc(r.image_url)}" alt="ห้อง ${esc(r.room_number)}" /></div>`
+          : `<div class="room-art"><svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 18v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5"/><path d="M2 15h20"/><path d="M4 11V8a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3"/><path d="M13 11V8a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3"/></svg><span>${esc(r.room_type)} Room</span></div>`;
+        return `
+          <article class="room-card">
+            <div style="display:grid;gap:10px;">
+              ${art}
+              <div class="room-top">
+                <div>
+                  <div class="room-meta">${esc(r.room_id)} · รองรับ ${esc(r.capacity)} ท่าน</div>
+                  <h2>ห้อง ${esc(r.room_number)} (${esc(r.room_type)})</h2>
+                </div>
+                <span class="badge ${bClass}">${bText}</span>
+              </div>
+              <p class="room-desc">${esc(r.description || '—')}</p>
+              ${conflict ? `<div style="font-size:12px;color:var(--warn);">ชนกับรายการ ${esc(conflict.check_in)} → ${esc(conflict.check_out)}</div>` : ''}
             </div>
-            <div>
-                <input type="file" accept="audio/*" onchange="loadLocalSong(event)" />
+            <div class="room-foot">
+              <div>
+                <div class="price">฿${fmt(r.price_per_night)} <small>/ คืน</small></div>
+                ${valid ? `<div class="est">รวม ${nights} คืน = ฿${fmt(total)}</div>` : ''}
+              </div>
+              <button type="button" class="btn btn-primary book-btn" data-id="${esc(r.room_id)}" ${canBook ? '' : 'disabled'}>
+                ${maint ? 'ปิดปรับปรุง' : conflict ? 'ไม่ว่าง' : 'จองห้องนี้'}
+              </button>
             </div>
+          </article>
+        `;
+      }).join('');
+
+      list.querySelectorAll('.book-btn').forEach(btn => {
+        btn.addEventListener('click', () => openModal(btn.getAttribute('data-id')));
+      });
+    }
+
+    function openModal(roomId) {
+      const r = state.rooms.find(x => String(x.room_id) === String(roomId));
+      if (!r) return;
+      state.selectedRoom = r;
+      document.getElementById('modalMeta').textContent = `${r.room_id} · ${r.room_type} · รองรับ ${r.capacity} ท่าน`;
+      document.getElementById('modalTitle').textContent = `จองห้อง ${r.room_number}`;
+      document.getElementById('mCheckIn').value = document.getElementById('checkIn').value;
+      document.getElementById('mCheckOut').value = document.getElementById('checkOut').value;
+      document.getElementById('mError').classList.remove('show');
+      document.getElementById('bookingForm').classList.remove('hidden');
+      document.getElementById('receiptView').classList.add('hidden');
+      updateModalPrice();
+      document.getElementById('bookingModal').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('bookingModal').classList.add('hidden');
+      state.selectedRoom = null;
+    }
+
+    function updateModalPrice() {
+      const r = state.selectedRoom;
+      if (!r) return;
+      const ci = document.getElementById('mCheckIn').value;
+      const co = document.getElementById('mCheckOut').value;
+      const nights = nightsBetween(ci, co);
+      const box = document.getElementById('mPriceSummary');
+      if (nights <= 0) {
+        box.innerHTML = `<span style="color:var(--err);font-size:13px;">วันเช็กเอาต์ต้องหลังวันเช็กอิน</span>`;
+        return;
+      }
+      const conflict = findConflict(r.room_id, ci, co);
+      box.innerHTML = `
+        <div style="font-size:13px;">
+          <strong>฿${fmt(r.price_per_night)} × ${nights} คืน</strong><br />
+          ${conflict ? `<span style="color:var(--err);font-size:12px;">ชนกับรายการ ${esc(conflict.check_in)} → ${esc(conflict.check_out)}</span>` : `<span style="color:var(--ok);font-size:12px;">ช่วงวันที่เลือกว่างพร้อมจอง</span>`}
+        </div>
+        <div class="price">฿${fmt(nights * (Number(r.price_per_night) || 0))}</div>
+      `;
+    }
+
+    async function submitBooking(e) {
+      e.preventDefault();
+      const r = state.selectedRoom;
+      if (!r) return;
+      const errBox = document.getElementById('mError');
+      errBox.classList.remove('show');
+      const ci = document.getElementById('mCheckIn').value;
+      const co = document.getElementById('mCheckOut').value;
+      const nights = nightsBetween(ci, co);
+      if (nights <= 0) {
+        errBox.textContent = 'วันเช็กเอาต์ต้องหลังวันเช็กอิน';
+        errBox.classList.add('show');
+        return;
+      }
+      const btn = document.getElementById('submitBtn');
+      btn.disabled = true;
+      btn.textContent = 'กำลังบันทึก...';
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'createBooking',
+            room_id: r.room_id,
+            guest_name: document.getElementById('mGuestName').value.trim(),
+            guest_phone: document.getElementById('mGuestPhone').value.trim(),
+            guest_email: document.getElementById('mGuestEmail').value.trim(),
+            check_in: ci,
+            check_out: co,
+            slip_url: document.getElementById('mSlipUrl').value.trim()
+          })
+        });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || 'บันทึกไม่สำเร็จ');
+        const bk = data.booking;
+        state.lastBookingId = bk.booking_id;
+        document.getElementById('receiptDetails').innerHTML = `
+          <div class="receipt-row"><span style="color:var(--muted);">รหัสจอง</span><strong style="font-family:monospace;">${esc(bk.booking_id)}</strong></div>
+          <div class="receipt-row"><span style="color:var(--muted);">ห้องพัก</span><strong>ห้อง ${esc(r.room_number)} (${esc(r.room_type)})</strong></div>
+          <div class="receipt-row"><span style="color:var(--muted);">วันที่เข้าพัก</span><span>${esc(ci)} → ${esc(co)} (${bk.nights} คืน)</span></div>
+          <div class="receipt-row" style="border-top:1px solid var(--border);margin-top:6px;padding-top:8px;"><strong>ยอดรวมสุทธิ</strong><strong style="color:var(--primary);font-size:16px;">฿${fmt(bk.total_price)}</strong></div>
+          <div class="receipt-row"><span style="color:var(--muted);">สถานะ</span><span class="badge badge-warn">${esc(bk.status)}</span></div>
+        `;
+        document.getElementById('bookingForm').classList.add('hidden');
+        document.getElementById('receiptView').classList.remove('hidden');
+        await loadData();
+      } catch (err) {
+        errBox.textContent = err.message;
+        errBox.classList.add('show');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'ยืนยันการจองห้องพัก';
+      }
+    }
+
+    function renderLookup() {
+      const q = document.getElementById('lookupInput').value.trim().toLowerCase();
+      const wrap = document.getElementById('lookupResults');
+      if (!q) {
+        wrap.innerHTML = `<div class="card" style="text-align:center;color:var(--muted);font-size:13px;">กรอกรหัสจองหรือเบอร์โทรศัพท์ด้านบนเพื่อค้นหา</div>`;
+        return;
+      }
+      const digits = q.replace(/\D/g, '');
+      const matches = state.bookings.filter(b =>
+        String(b.booking_id).toLowerCase().includes(q) ||
+        (digits && String(b.guest_phone).replace(/\D/g, '').includes(digits))
+      );
+      if (!matches.length) {
+        wrap.innerHTML = `<div class="card" style="text-align:center;color:var(--muted);font-size:13px;">ไม่พบรายการจองที่ตรงกับ "${esc(q)}"</div>`;
+        return;
+      }
+      wrap.innerHTML = matches.map(b => {
+        const room = state.rooms.find(r => String(r.room_id) === String(b.room_id));
+        const bc = STATUS_BADGE[b.status] || 'badge-muted';
+        return `
+          <div class="lookup-item">
             <div>
-                <button onclick="playAudio()">เล่นเพลง</button>
-                <button onclick="stopAudio()">หยุดเพลง</button>
-                <button onclick="decreaseVolume()">ลดเสียง</button>
-                <button onclick="increaseVolume()">เพิ่มเสียง</button>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:4px;">
+                <span class="room-meta">${esc(b.booking_id)}</span>
+                <span class="badge ${bc}">${esc(b.status)}</span>
+              </div>
+              <strong>ห้อง ${esc(room ? room.room_number : b.room_id)} ${room ? `(${esc(room.room_type)})` : ''} — ${esc(b.guest_name)}</strong>
+              <div style="font-size:13px;color:var(--muted);">${esc(b.check_in)} → ${esc(b.check_out)} (${esc(b.nights)} คืน) · โทร ${esc(b.guest_phone)}</div>
             </div>
-            <div>ระดับเสียง: <span id="volumeLabel">50%</span></div>
-            <script>
-                var audio = new Audio(document.getElementById("songSelect").value);
-                audio.volume = 0.5;
+            <div style="text-align:right;">
+              <div class="price">฿${fmt(b.total_price)}</div>
+              <div class="est">ยอดรวมสุทธิ</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
 
-                function playAudio(){
-                    audio.play();
-                }
-                function stopAudio(){
-                    audio.pause();
-                    audio.currentTime = 0;
-                }
-                function changeSong(){
-                    var select = document.getElementById("songSelect");
-                    audio.src = select.value;
-                    audio.load();
-                    playAudio();
-                }
-                function increaseVolume(){
-                    audio.volume = Math.min(audio.volume + 0.1, 1);
-                    updateVolumeLabel();
-                }
-                function decreaseVolume(){
-                    audio.volume = Math.max(audio.volume - 0.1, 0);
-                    updateVolumeLabel();
-                }
-                function updateVolumeLabel(){
-                    document.getElementById("volumeLabel").textContent = Math.round(audio.volume * 100) + "%";
-                }
-                function loadLocalSong(event){
-                    var file = event.target.files[0];
-                    if (!file) return;
-                    var url = URL.createObjectURL(file);
-                    audio.src = url;
-                    audio.load();
-                    playAudio();
-                }
-                updateVolumeLabel();
-            </script>
-            <!-- ฝึกสร้างตาราง -->
-            <h2> เกมที่ชอบ</h2>
-            <ul>
-                <li> valorant</li>
-                <li> roblox</li>
-                <li> hd</li>
-            </ul>
-            <h2>อันดับเกมโปรด</h2>
-            <ol>
-                <li> valorant</li>
-                <li> roblox</li>
-                <li> hd</li>
-            </ol>
-            <!-- ตารางพื้นฐาน -->
-             <table border="1">
-                <tr>
-                    <th>ชือ</th>
-                    <th>อายุ</th>
-                </tr>
-                <tr>
-                    <td>lemon    </td>
-                    <td>20</td>
-                </tr>
-             </table>
-             <style>
-                table{
-                    width:300px;
-                    margin:auto;
-                    border-collapse:collapse;
-                }
-                th{
-                    background:cyan;
-                    color:black;
-                }
-                td,th{
-                    border:1px solid white;
-                    padding:10px;
-                }
-             </style>
-             <!-- ทดสอบday3 -->
-              <h2>ข้อมูลส่วนตัว</h2>
-              <table>
-                <th>หัวข้อ</th>
-            <th>ข้อมูล</th>
-              </tr>
-            <tr>
-                <td>ชื่อ</td>
-            <td>lemon</td>
-                
-            </tr>
-            <tr>
-                <td>อายุ</td>
-            <td>20</td>
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const v = btn.getAttribute('data-view');
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+        document.getElementById('view-browse').classList.toggle('hidden', v !== 'browse');
+        document.getElementById('view-lookup').classList.toggle('hidden', v !== 'lookup');
+        if (v === 'lookup') renderLookup();
+      });
+    });
+    document.getElementById('reloadBtn').addEventListener('click', loadData);
+    ['checkIn', 'checkOut', 'guestFilter', 'typeFilter'].forEach(id => {
+      document.getElementById(id).addEventListener('change', renderRooms);
+    });
+    ['mCheckIn', 'mCheckOut'].forEach(id => document.getElementById(id).addEventListener('change', updateModalPrice));
+    document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+    document.getElementById('cancelModalBtn').addEventListener('click', closeModal);
+    document.getElementById('doneReceiptBtn').addEventListener('click', closeModal);
+    document.getElementById('bookingForm').addEventListener('submit', submitBooking);
+    document.getElementById('lookupBtn').addEventListener('click', renderLookup);
+    document.getElementById('lookupInput').addEventListener('keydown', e => { if (e.key === 'Enter') renderLookup(); });
+    document.getElementById('copyIdBtn').addEventListener('click', () => {
+      if (state.lastBookingId && navigator.clipboard) {
+        navigator.clipboard.writeText(state.lastBookingId).then(() => showNotice(`คัดลอกรหัส ${state.lastBookingId} แล้ว`, 'ok'));
+      }
+    });
 
-            </tr>
-            <tr>
-            <td> เกมโปรด</td>
-            <td>valorant</td>
-
-            </tr>
-              </table>
-              <script>
-                function darkMode(){
-                   if(document.body.style.background == "black"){
-                    document.body.style.background = "green";
-
-                }
-                else{
-                    document.body.style.background = "black"
-                }
-                }
-              </script>
-              
-    </body>
+    loadData();
+  </script>
+</body>
 </html>
-<nav> <a href="index.html">หน้าแรก</a>
-    <a href="index2.html">หน้าต่อไป</a>
-    </nav>
-        <button onclick="location.href='index2.html'">ไปหน้าต่อไป</button>
