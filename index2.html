@@ -1,174 +1,345 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Modern E-Commerce Store</title>
-    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
-    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600&display=swap" rel="stylesheet">
-    
-    <style>
-        body {
-            font-family: 'Kanit', sans-serif;
-        }
-        /* อนิเมชันเพิ่มเติมสำหรับ Hover เกรดพรีเมียม */
-        .product-card {
-            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-        .product-card:hover {
-            transform: translateY(-10px);
-            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>แดชบอร์ดแอดมิน - ระบบจัดการห้องพัก</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --content: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #0f766e;
+      --primary-hover: #115e59;
+      --ok: #15803d; --ok-bg: #dcfce7;
+      --warn: #b45309; --warn-bg: #fef3c7;
+      --err: #b91c1c; --err-bg: #fee2e2;
+      --info: #1d4ed8; --info-bg: #dbeafe;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Leelawadee UI", "Noto Sans Thai", "Segoe UI", Tahoma, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.5;
+    }
+    .container { max-width: 1180px; margin: 0 auto; padding: 20px 16px 40px; }
+    header {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 18px 22px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px;
+      margin-bottom: 16px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+    h1 { margin: 0; font-size: 20px; }
+    h2 { margin: 0; font-size: 16px; }
+    .subtitle { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600;
+      padding: 3px 10px; border-radius: 999px; border: 1px solid transparent; white-space: nowrap;
+    }
+    .badge-ok { background: var(--ok-bg); color: var(--ok); border-color: #bbf7d0; }
+    .badge-warn { background: var(--warn-bg); color: var(--warn); border-color: #fde68a; }
+    .badge-err { background: var(--err-bg); color: var(--err); border-color: #fecaca; }
+    .badge-info { background: var(--info-bg); color: var(--info); border-color: #bfdbfe; }
+    .badge-muted { background: #e2e8f0; color: #475569; border-color: #cbd5e1; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+    .btn {
+      font: inherit; font-size: 13px; font-weight: 600; padding: 8px 14px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--content); color: var(--text);
+      cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn:hover { background: #e2e8f0; }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .notice {
+      padding: 10px 14px; border-radius: 12px; border: 1px solid transparent;
+      font-size: 13px; margin-bottom: 16px; display: none;
+    }
+    .notice.show { display: block; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 16px; }
+    .kpi {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 18px; position: relative; overflow: hidden; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+    .kpi-bar { position: absolute; top: 0; left: 0; right: 0; height: 4px; }
+    .kpi-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .kpi-val { font-size: 26px; font-weight: 700; margin: 6px 0 4px; }
+    .kpi-sub { font-size: 12px; color: var(--muted); }
+    .grid-2 { display: grid; grid-template-columns: 1.25fr 1fr; gap: 14px; margin-bottom: 16px; }
+    @media (max-width: 860px) { .grid-2 { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 18px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+    .bar-row { margin-top: 12px; }
+    .bar-top { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 5px; }
+    .bar-track { height: 18px; border-radius: 8px; background: var(--content); border: 1px solid var(--border); display: flex; overflow: hidden; }
+    .table-wrap { overflow-x: auto; margin-top: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 720px; }
+    th, td { padding: 10px 8px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { font-size: 12px; color: var(--muted); font-weight: 600; background: var(--content); }
+    select.status-select, input.search {
+      font: inherit; font-size: 13px; padding: 6px 10px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--content); color: var(--text);
+    }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+  </style>
 </head>
-<body class="bg-gray-50 text-gray-800 antialiased">
-
-    <nav class="bg-white/80 backdrop-blur-md sticky top-0 z-40 shadow-xs px-6 py-4 flex justify-between items-center">
-        <a href="#" class="text-2xl font-bold bg-gradient-to-r gold from-indigo-600 to-purple-600 bg-clip-text text-transparent">SHOPCHIC</a>
-        <div class="space-x-6">
-            <a href="#" class="hover:text-indigo-600 transition duration-300">หน้าแรก</a>
-            <a href="#products" class="hover:text-indigo-600 transition duration-300">สินค้า</a>
-            <a href="#" class="hover:text-indigo-600 transition duration-300">ติดต่อเรา</a>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;">
+          <h1>แดชบอร์ดแอดมิน</h1>
+          <span id="connBadge" class="badge badge-info"><span class="dot"></span>กำลังเชื่อมต่อ...</span>
         </div>
-    </nav>
-
-    <header class="relative overflow-hidden bg-gradient-to-br from-indigo-900 via-purple-950 to-slate-900 text-white py-24 px-6 text-center">
-        <div class="max-w-3xl mx-auto relative z-10">
-            <h1 class="animate__animated animate__fadeInDown text-4xl md:text-6xl font-bold mb-6 leading-tight">
-                ค้นพบสไตล์ที่ <span class="text-yellow-400">ใช่</span> สำหรับคุณ
-            </h1>
-            <p class="animate__animated animate__fadeInUp animate__delay-1s text-lg text-gray-300 mb-8">
-                รวมสินค้าแฟชั่นและไลฟ์สไตล์ระดับพรีเมียม ช้อปง่ายๆ พร้อมโปรโมชันจัดเต็มส่งท้ายเดือน
-            </p>
-            <a href="#products" class="animate__animated animate__bounceIn animate__delay-2s inline-block bg-yellow-400 hover:bg-yellow-300 text-slate-900 font-semibold px-8 py-4 rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition duration-300">
-                ช้อปเลยตอนนี้
-            </a>
-        </div>
-        <div class="absolute top-0 left-1/4 w-96 h-96 bg-purple-500/20 rounded-full blur-3xl"></div>
-        <div class="absolute bottom-0 right-1/4 w-96 h-96 bg-indigo-500/20 rounded-full blur-3xl"></div>
+        <p class="subtitle">จัดการรายการจองและสรุปยอดจาก Google Sheet (`รายการห้องพัก`)</p>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;">
+        <button id="refreshBtn" type="button" class="btn btn-primary">ซิงก์ข้อมูลสด</button>
+        <a href="index.html" class="btn">← ไปหน้าจองลูกค้า</a>
+      </div>
     </header>
 
-    <main id="products" class="max-w-7xl mx-auto px-6 py-16">
-        <h2 class="text-3xl font-bold text-center mb-12 relative">
-            สินค้าแนะนำยอดฮิต
-            <span class="block w-16 h-1 bg-indigo-600 mx-auto mt-3 rounded-full"></span>
-        </h2>
+    <div id="notice" class="notice"></div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-            
-            <div class="product-card bg-white rounded-2xl overflow-hidden border border-gray-100 shadow-md">
-                <div class="relative group overflow-hidden">
-                    <img src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500&auto=format&fit=crop&q=60" alt="Product 1" class="w-full h-64 object-cover group-hover:scale-110 transition duration-500">
-                    <span class="absolute top-4 left-4 bg-rose-500 text-white text-xs uppercase font-bold px-3 py-1 rounded-full">Hot</span>
-                </div>
-                <div class="p-6">
-                    <h3 class="text-xl font-bold mb-2">นาฬิกา Minimalist รุ่น Silver Edition</h3>
-                    <p class="text-gray-500 text-sm mb-4">นาฬิกาข้อมือดีไซน์เรียบหรู เหมาะสำหรับทุกโอกาสสำคัญของคุณ</p>
-                    <div class="flex justify-between items-center">
-                        <span class="text-2xl font-bold text-indigo-600">฿2,490</span>
-                        <button onclick="openModal('นาฬิกา Minimalist รุ่น Silver Edition', '฿2,490', 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500&auto=format&fit=crop&q=60', 'นี่คือนาฬิกาที่ผสมผสานระหว่างความคลาสสิกและความร่วมสมัย ตัวเรือนทำจากสแตนเลสสตีลแท้ กันน้ำลึก 30 เมตร')" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-sm font-semibold transition duration-300">
-                            ดูรายละเอียด
-                        </button>
-                    </div>
-                </div>
-            </div>
+    <div id="kpiGrid" class="kpi-grid"></div>
 
-            <div class="product-card bg-white rounded-2xl overflow-hidden border border-gray-100 shadow-md">
-                <div class="relative group overflow-hidden">
-                    <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=500&auto=format&fit=crop&q=60" alt="Product 2" class="w-full h-64 object-cover group-hover:scale-110 transition duration-500">
-                    <span class="absolute top-4 left-4 bg-indigo-500 text-white text-xs uppercase font-bold px-3 py-1 rounded-full">New</span>
-                </div>
-                <div class="p-6">
-                    <h3 class="text-xl font-bold mb-2">หูฟังไร้สาย Premium Sound-X</h3>
-                    <p class="text-gray-500 text-sm mb-4">ตัดเสียงรบกวนรอบข้างได้อย่างดีเยี่ยม เบสนุ่มฟังสบาย</p>
-                    <div class="flex justify-between items-center">
-                        <span class="text-2xl font-bold text-indigo-600">฿4,900</span>
-                        <button onclick="openModal('หูฟังไร้สาย Premium Sound-X', '฿4,900', 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=500&auto=format&fit=crop&q=60', 'หูฟังบลูทูธครอบหูระดับไฮเอนด์ มาพร้อมระบบ Active Noise Cancelling แบตเตอรี่ใช้งานยาวนานต่อเนื่องสูงสุด 40 ชั่วโมง')" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-sm font-semibold transition duration-300">
-                            ดูรายละเอียด
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <div class="product-card bg-white rounded-2xl overflow-hidden border border-gray-100 shadow-md">
-                <div class="relative group overflow-hidden">
-                    <img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=500&auto=format&fit=crop&q=60" alt="Product 3" class="w-full h-64 object-cover group-hover:scale-110 transition duration-500">
-                </div>
-                <div class="p-6">
-                    <h3 class="text-xl font-bold mb-2">รองเท้าผ้าใบสปอร์ต Air Run 2026</h3>
-                    <p class="text-gray-500 text-sm mb-4">รองเท้าวิ่งน้ำหนักเบา ซัพพอร์ตเท้าได้ดีเยี่ยมในทุกก้าว</p>
-                    <div class="flex justify-between items-center">
-                        <span class="text-2xl font-bold text-indigo-600">฿3,200</span>
-                        <button onclick="openModal('รองเท้าผ้าใบสปอร์ต Air Run 2026', '฿3,200', 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=500&auto=format&fit=crop&q=60', 'รองเท้าผ้าใบที่ออกแบบมาเพื่อสรีระเท้าของคนเอเชียโดยเฉพาะ ถักทอด้วยเทคโนโลยีระบายอากาศ ไม่อับชื้น')" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-sm font-semibold transition duration-300">
-                            ดูรายละเอียด
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-        </div>
-    </main>
-
-    <div id="productModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 opacity-0 pointer-events-none transition-opacity duration-300">
-        <div id="modalContent" class="bg-white rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl transform scale-90 transition-transform duration-300 relative">
-            
-            <button onclick="closeModal()" class="absolute top-4 right-4 bg-white/80 hover:bg-white text-gray-700 hover:text-black w-8 h-8 rounded-full flex items-center justify-center shadow-md transition duration-200 z-10 font-bold">✕</button>
-            
-            <img id="modalImg" src="" alt="" class="w-full h-64 object-cover">
-            <div class="p-8">
-                <h3 id="modalTitle" class="text-2xl font-bold mb-2">ชื่อสินค้า</h3>
-                <p id="modalPrice" class="text-xl font-bold text-indigo-600 mb-4">ราคา</p>
-                <p id="modalDesc" class="text-gray-600 text-sm leading-relaxed mb-6">รายละเอียดของสินค้าแบบยาว...</p>
-                <div class="flex space-x-4">
-                    <button onclick="alert('เพิ่มเข้าตะกร้าเรียบร้อย!')" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 rounded-xl transition duration-300 text-center shadow-lg hover:shadow-indigo-500/30">
-                        เพิ่มลงตะกร้า
-                    </button>
-                    <button onclick="closeModal()" class="px-6 py-3 border border-gray-300 text-gray-700 font-semibold rounded-xl hover:bg-gray-50 transition duration-300">
-                        ยกเลิก
-                    </button>
-                </div>
-            </div>
-        </div>
+    <div class="grid-2">
+      <div class="card">
+        <h2>รายได้ตามประเภทห้องพัก</h2>
+        <p class="subtitle">ยอดยืนยันแล้ว (สีเขียวอมฟ้า) เทียบยอดรอยืนยัน (สีส้ม)</p>
+        <div id="revChart"></div>
+      </div>
+      <div class="card">
+        <h2>สัดส่วนสถานะการจอง</h2>
+        <p class="subtitle">ภาพรวมรายการจองทั้งหมดในแท็บ Bookings</p>
+        <div id="statusChart" style="display:flex;flex-wrap:wrap;align-items:center;gap:20px;margin-top:14px;"></div>
+      </div>
     </div>
 
-    <script>
-        const modal = document.getElementById('productModal');
-        const modalContent = document.getElementById('modalContent');
+    <div class="card">
+      <div class="toolbar">
+        <div>
+          <h2>รายการจองทั้งหมด</h2>
+          <p class="subtitle" style="margin-top:2px;">เปลี่ยนสถานะได้ทันที — อัปเดตตรงไปยัง Google Sheet</p>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <input id="searchInput" class="search" type="search" placeholder="ค้นหารหัสจอง, ชื่อ, ห้อง..." />
+          <select id="statusFilter" class="status-select">
+            <option value="all">ทุกสถานะ</option>
+            <option value="รอยืนยัน">รอยืนยัน</option>
+            <option value="ยืนยันแล้ว">ยืนยันแล้ว</option>
+            <option value="เข้าพักแล้ว">เข้าพักแล้ว</option>
+            <option value="เช็กเอาต์">เช็กเอาต์</option>
+            <option value="ยกเลิก">ยกเลิก</option>
+          </select>
+        </div>
+      </div>
+      <div id="tableWrap" class="table-wrap"></div>
+    </div>
+  </div>
 
-        function openModal(title, price, imgSrc, desc) {
-            // ใส่ข้อมูลลงใน Modal
-            document.getElementById('modalTitle').innerText = title;
-            document.getElementById('modalPrice').innerText = price;
-            document.getElementById('modalImg').src = imgSrc;
-            document.getElementById('modalDesc').innerText = desc;
+  <script>
+    const API_URL = 'https://script.google.com/macros/s/AKfycbyFdqSl6hGIYL1nTat2rRFOHgBTbWLoA1u8ueI9UxIj70lmRkN7cTqOynEU7Scj9Ath/exec';
+    const STATUSES = ['รอยืนยัน', 'ยืนยันแล้ว', 'เข้าพักแล้ว', 'เช็กเอาต์', 'ยกเลิก'];
+    const CONFIRMED = ['ยืนยันแล้ว', 'เข้าพักแล้ว', 'เช็กเอาต์'];
+    const BADGE = { 'รอยืนยัน': 'badge-warn', 'ยืนยันแล้ว': 'badge-info', 'เข้าพักแล้ว': 'badge-ok', 'เช็กเอาต์': 'badge-muted', 'ยกเลิก': 'badge-err' };
+    const COLOR = { 'รอยืนยัน': '#d97706', 'ยืนยันแล้ว': '#0f766e', 'เข้าพักแล้ว': '#16a34a', 'เช็กเอาต์': '#64748b', 'ยกเลิก': '#dc2626' };
+    let state = { rooms: [], bookings: [] };
 
-            // แสดง Modal ด้วยการเปลี่ยน class และเพิ่มอนิเมชันจาก Animate.css
-            modal.classList.remove('opacity-0', 'pointer-events-none');
-            modalContent.classList.remove('scale-90', 'animate__fadeOutDown');
-            modalContent.classList.add('scale-100', 'animate__animated', 'animate__zoomIn', 'animate__fast');
-        }
+    function esc(v) {
+      return String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+    }
+    function fmt(n) { return Number(n || 0).toLocaleString('th-TH'); }
+    function showNotice(msg, kind = 'info') {
+      const el = document.getElementById('notice');
+      el.className = `notice show badge-${kind}`;
+      el.textContent = msg;
+    }
 
-        function closeModal() {
-            // เปลี่ยนอนิเมชันเป็นขาออก (Zoom Out หรือ Fade Out)
-            modalContent.classList.remove('animate__zoomIn');
-            modalContent.classList.add('animate__fadeOutDown');
-            
-            // รอให้อนิเมชันเล่นเสร็จก่อนแล้วค่อยซ่อนฉากหลัง
-            setTimeout(() => {
-                modal.classList.add('opacity-0', 'pointer-events-none');
-                modalContent.classList.remove('scale-100');
-                modalContent.classList.add('scale-90');
-            }, 300); // 300ms สอดคล้องกับเวลาของ CSS Transition
-        }
+    async function loadData() {
+      const badge = document.getElementById('connBadge');
+      const btn = document.getElementById('refreshBtn');
+      btn.disabled = true;
+      badge.className = 'badge badge-info';
+      badge.innerHTML = '<span class="dot"></span>กำลังซิงก์...';
+      try {
+        const res = await fetch(`${API_URL}?action=dashboard`);
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || 'API ตอบกลับผิดพลาด');
+        state.rooms = Array.isArray(data.rooms) ? data.rooms : [];
+        state.bookings = Array.isArray(data.bookings) ? data.bookings : [];
+        badge.className = 'badge badge-ok';
+        badge.innerHTML = '<span class="dot"></span>เชื่อมต่อสด Google Sheet';
+        renderAll();
+      } catch (err) {
+        badge.className = 'badge badge-err';
+        badge.innerHTML = '<span class="dot"></span>เชื่อมต่อไม่สำเร็จ';
+        showNotice(`ดึงข้อมูลไม่สำเร็จ: ${err.message} (ตรวจสอบการตั้งค่า Deploy เป็น Anyone)`, 'err');
+      } finally {
+        btn.disabled = false;
+      }
+    }
 
-        // ปิด Modal เมื่อคลิกพื้นที่ว่างรอบๆ กล่องข้อมูล
-        modal.addEventListener('click', (e) => {
-            if (e.target === modal) {
-                closeModal();
-            }
+    function renderKPIs() {
+      const totalRooms = state.rooms.length;
+      const availRooms = state.rooms.filter(r => r.status === 'ว่าง').length;
+      const activeBk = state.bookings.filter(b => b.status !== 'ยกเลิก').length;
+      const pendingBk = state.bookings.filter(b => b.status === 'รอยืนยัน').length;
+      const revConfirmed = state.bookings.filter(b => CONFIRMED.includes(b.status)).reduce((s, b) => s + (Number(b.total_price) || 0), 0);
+      const revPending = state.bookings.filter(b => b.status === 'รอยืนยัน').reduce((s, b) => s + (Number(b.total_price) || 0), 0);
+
+      const cards = [
+        { label: 'ห้องพักทั้งหมด', val: `${fmt(totalRooms)} ห้อง`, sub: `ปิดปรับปรุง/ไม่ว่าง ${fmt(totalRooms - availRooms)} ห้อง`, color: '#1d4ed8' },
+        { label: 'ห้องว่างพร้อมจอง', val: `${fmt(availRooms)} ห้อง`, sub: totalRooms ? `${Math.round(availRooms / totalRooms * 100)}% ของทั้งหมด` : '—', color: '#16a34a' },
+        { label: 'การจองที่ใช้งาน', val: `${fmt(activeBk)} รายการ`, sub: `รอยืนยัน ${fmt(pendingBk)} รายการ`, color: '#d97706' },
+        { label: 'รายได้ที่ยืนยันแล้ว', val: `฿${fmt(revConfirmed)}`, sub: `รอยืนยันอีก ฿${fmt(revPending)}`, color: '#0f766e' }
+      ];
+      document.getElementById('kpiGrid').innerHTML = cards.map(c => `
+        <div class="kpi">
+          <div class="kpi-bar" style="background:${c.color};"></div>
+          <div class="kpi-label">${esc(c.label)}</div>
+          <div class="kpi-val">${esc(c.val)}</div>
+          <div class="kpi-sub">${esc(c.sub)}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderCharts() {
+      const rMap = new Map(state.rooms.map(r => [String(r.room_id), r]));
+      const byType = new Map();
+      state.rooms.forEach(r => {
+        const t = r.room_type || 'อื่นๆ';
+        if (!byType.has(t)) byType.set(t, { type: t, confirmed: 0, pending: 0 });
+      });
+      state.bookings.forEach(b => {
+        const r = rMap.get(String(b.room_id));
+        const t = r ? r.room_type : 'อื่นๆ';
+        if (!byType.has(t)) byType.set(t, { type: t, confirmed: 0, pending: 0 });
+        const amt = Number(b.total_price) || 0;
+        if (CONFIRMED.includes(b.status)) byType.get(t).confirmed += amt;
+        else if (b.status === 'รอยืนยัน') byType.get(t).pending += amt;
+      });
+      const rows = [...byType.values()].sort((a, b) => (b.confirmed + b.pending) - (a.confirmed + a.pending));
+      const maxV = Math.max(1, ...rows.map(r => r.confirmed + r.pending));
+      document.getElementById('revChart').innerHTML = rows.map(r => `
+        <div class="bar-row">
+          <div class="bar-top"><strong>${esc(r.type)}</strong><span>฿${fmt(r.confirmed + r.pending)}</span></div>
+          <div class="bar-track">
+            <div style="width:${(r.confirmed/maxV)*100}%;background:#0f766e;" title="ยืนยันแล้ว ฿${fmt(r.confirmed)}"></div>
+            <div style="width:${(r.pending/maxV)*100}%;background:#d97706;" title="รอยืนยัน ฿${fmt(r.pending)}"></div>
+          </div>
+          <div style="font-size:12px;color:var(--muted);margin-top:3px;">ยืนยันแล้ว ฿${fmt(r.confirmed)} · รอยืนยัน ฿${fmt(r.pending)}</div>
+        </div>
+      `).join('');
+
+      const counts = {};
+      STATUSES.forEach(s => counts[s] = 0);
+      state.bookings.forEach(b => counts[b.status] = (counts[b.status] || 0) + 1);
+      const total = state.bookings.length;
+      const size = 144, stroke = 22, r = (size - stroke) / 2, circ = 2 * Math.PI * r;
+      let offset = 0;
+      const segs = STATUSES.map(st => {
+        const n = counts[st] || 0;
+        if (!n || !total) return '';
+        const len = (n / total) * circ;
+        const s = `<circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${COLOR[st]}" stroke-width="${stroke}" stroke-dasharray="${len} ${circ-len}" stroke-dashoffset="${-offset}" transform="rotate(-90 ${size/2} ${size/2})"></circle>`;
+        offset += len;
+        return s;
+      }).join('');
+      const legend = STATUSES.map(st => {
+        const n = counts[st] || 0;
+        const pct = total ? Math.round((n / total) * 100) : 0;
+        return `<div style="display:flex;justify-content:space-between;gap:12px;font-size:13px;">
+          <span style="display:inline-flex;align-items:center;gap:8px;"><span style="width:10px;height:10px;border-radius:50%;background:${COLOR[st]};"></span>${esc(st)}</span>
+          <span><strong>${fmt(n)}</strong> (${pct}%)</span>
+        </div>`;
+      }).join('');
+      document.getElementById('statusChart').innerHTML = `
+        <svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+          <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="#e2e8f0" stroke-width="${stroke}"></circle>
+          ${segs}
+          <text x="50%" y="48%" text-anchor="middle" fill="#0f172a" font-size="22" font-weight="700">${fmt(total)}</text>
+          <text x="50%" y="64%" text-anchor="middle" fill="#64748b" font-size="12">รายการ</text>
+        </svg>
+        <div style="flex:1;min-width:160px;display:grid;gap:7px;">${legend}</div>
+      `;
+    }
+
+    function renderTable() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const sf = document.getElementById('statusFilter').value;
+      const rMap = new Map(state.rooms.map(r => [String(r.room_id), r]));
+      const rows = state.bookings.filter(b => {
+        if (sf !== 'all' && b.status !== sf) return false;
+        if (q && !`${b.booking_id} ${b.room_id} ${b.guest_name} ${b.guest_phone}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+      if (!rows.length) {
+        document.getElementById('tableWrap').innerHTML = `<div style="padding:28px;text-align:center;color:var(--muted);">ไม่พบรายการจอง</div>`;
+        return;
+      }
+      document.getElementById('tableWrap').innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>รหัสจอง</th><th>ห้อง</th><th>ผู้จอง</th><th>เช็กอิน → เช็กเอาต์</th>
+              <th style="text-align:right;">คืน</th><th style="text-align:right;">ยอดรวม</th>
+              <th>สถานะ</th><th>เปลี่ยนสถานะ</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.map(b => {
+              const room = rMap.get(String(b.room_id));
+              return `<tr>
+                <td style="font-family:monospace;color:var(--muted);">${esc(b.booking_id)}</td>
+                <td><strong>${esc(b.room_id)}</strong><br/><span style="font-size:12px;color:var(--muted);">${esc(room ? room.room_type : '')}</span></td>
+                <td><strong>${esc(b.guest_name)}</strong><br/><span style="font-size:12px;color:var(--muted);">${esc(b.guest_phone)}</span></td>
+                <td>${esc(b.check_in)} → ${esc(b.check_out)}</td>
+                <td style="text-align:right;">${esc(b.nights)}</td>
+                <td style="text-align:right;font-weight:700;">฿${fmt(b.total_price)}</td>
+                <td><span class="badge ${BADGE[b.status] || 'badge-muted'}">${esc(b.status)}</span></td>
+                <td>
+                  <select class="status-select row-status" data-id="${esc(b.booking_id)}">
+                    ${STATUSES.map(st => `<option value="${esc(st)}" ${st === b.status ? 'selected' : ''}>${esc(st)}</option>`).join('')}
+                  </select>
+                </td>
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      `;
+      document.querySelectorAll('.row-status').forEach(sel => {
+        sel.addEventListener('change', async () => {
+          const id = sel.getAttribute('data-id');
+          const newStatus = sel.value;
+          try {
+            const res = await fetch(API_URL, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({ action: 'updateBookingStatus', booking_id: id, status: newStatus })
+            });
+            const data = await res.json();
+            if (!data.ok) throw new Error(data.error || 'อัปเดตไม่สำเร็จ');
+            const target = state.bookings.find(b => String(b.booking_id) === String(id));
+            if (target) target.status = newStatus;
+            renderAll();
+            showNotice(`อัปเดตสถานะ ${id} เป็น "${newStatus}" ลง Google Sheet เรียบร้อยแล้ว`, 'ok');
+          } catch (err) {
+            showNotice(`อัปเดตไม่สำเร็จ: ${err.message}`, 'err');
+            renderTable();
+          }
         });
-    </script>
+      });
+    }
+
+    function renderAll() { renderKPIs(); renderCharts(); renderTable(); }
+    document.getElementById('refreshBtn').addEventListener('click', loadData);
+    document.getElementById('searchInput').addEventListener('input', renderTable);
+    document.getElementById('statusFilter').addEventListener('change', renderTable);
+    loadData();
+  </script>
 </body>
 </html>
-<button onclick="location.href='index.html'">กลับไปหน้าแรก</button>
