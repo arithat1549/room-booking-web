@@ -25,13 +25,61 @@
       font-family: "Leelawadee UI", "Noto Sans Thai", "Segoe UI", Tahoma, sans-serif;
       background: var(--bg); color: var(--text); line-height: 1.5;
     }
+    .hidden { display: none !important; }
+    /* Login Screen */
+    .login-wrap {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px;
+    }
+    .login-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px 26px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+    }
+    .login-icon {
+      width: 52px; height: 52px; border-radius: 14px;
+      background: #ccfbf1; color: var(--primary);
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 14px;
+    }
+    .login-card h1 { margin: 0; font-size: 22px; }
+    .login-card p { margin: 6px 0 20px; font-size: 13px; color: var(--muted); }
+    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; font-size: 13px; font-weight: 600; color: var(--text); }
+    .pw-wrap { position: relative; display: flex; align-items: center; }
+    .pw-wrap input { padding-right: 68px; }
+    .pw-toggle {
+      position: absolute; right: 8px; font: inherit; font-size: 12px; font-weight: 600;
+      background: transparent; border: none; color: var(--primary); cursor: pointer; padding: 4px 6px;
+    }
+    input.input, input.search, select.status-select {
+      font: inherit; font-size: 14px; padding: 9px 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--content); color: var(--text); width: 100%;
+    }
+    input.input:focus, input.search:focus, select.status-select:focus {
+      outline: 2px solid #99f6e4; border-color: var(--primary);
+    }
+    .login-foot {
+      margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted);
+    }
+    .login-foot a { color: var(--primary); text-decoration: none; font-weight: 600; }
+    .login-foot a:hover { text-decoration: underline; }
+
+    /* Dashboard */
     .container { max-width: 1180px; margin: 0 auto; padding: 20px 16px 40px; }
     header {
       background: var(--card); border: 1px solid var(--border); border-radius: 16px;
       padding: 18px 22px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px;
       margin-bottom: 16px; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
     }
-    h1 { margin: 0; font-size: 20px; }
+    header h1 { margin: 0; font-size: 20px; }
     h2 { margin: 0; font-size: 16px; }
     .subtitle { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
     .badge {
@@ -47,14 +95,17 @@
     .btn {
       font: inherit; font-size: 13px; font-weight: 600; padding: 8px 14px; border-radius: 10px;
       border: 1px solid var(--border); background: var(--content); color: var(--text);
-      cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+      cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     }
     .btn:hover { background: #e2e8f0; }
     .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
     .btn-primary:hover { background: var(--primary-hover); }
+    .btn-danger { background: var(--err-bg); color: var(--err); border-color: #fecaca; }
+    .btn-danger:hover { background: #fecaca; }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
     .notice {
       padding: 10px 14px; border-radius: 12px; border: 1px solid transparent;
-      font-size: 13px; margin-bottom: 16px; display: none;
+      font-size: 13px; margin-bottom: 14px; display: none;
     }
     .notice.show { display: block; }
     .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 16px; }
@@ -79,31 +130,72 @@
     table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 720px; }
     th, td { padding: 10px 8px; text-align: left; border-bottom: 1px solid var(--border); }
     th { font-size: 12px; color: var(--muted); font-weight: 600; background: var(--content); }
-    select.status-select, input.search {
-      font: inherit; font-size: 13px; padding: 6px 10px; border-radius: 8px;
-      border: 1px solid var(--border); background: var(--content); color: var(--text);
-    }
     .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+    .toolbar-inputs { display: flex; flex-wrap: wrap; gap: 8px; }
+    .toolbar-inputs input.search, .toolbar-inputs select.status-select { width: auto; min-width: 170px; font-size: 13px; padding: 6px 10px; }
+    table select.status-select { width: auto; font-size: 13px; padding: 5px 8px; }
   </style>
 </head>
 <body>
-  <div class="container">
+
+  <!-- LOGIN SCREEN -->
+  <section id="loginView" class="login-wrap">
+    <div class="login-card">
+      <div class="login-icon" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        </svg>
+      </div>
+      <h1>เข้าสู่ระบบแอดมิน</h1>
+      <p>ระบบจัดการห้องพักและแดชบอร์ดผู้ดูแลระบบ</p>
+
+      <div id="loginNotice" class="notice badge-err"></div>
+
+      <form id="loginForm">
+        <label class="field">
+          ชื่อผู้ใช้ (Username)
+          <input id="loginUsername" class="input" type="text" required autocomplete="username" placeholder="เช่น admin" />
+        </label>
+        <label class="field">
+          รหัสผ่าน (Password)
+          <div class="pw-wrap">
+            <input id="loginPassword" class="input" type="password" required autocomplete="current-password" placeholder="กรอกรหัสผ่านผู้ดูแลระบบ" />
+            <button id="togglePwBtn" type="button" class="pw-toggle">แสดง</button>
+          </div>
+        </label>
+        <button id="loginSubmitBtn" type="submit" class="btn btn-primary" style="width:100%;padding:10px 14px;font-size:14px;margin-top:4px;">
+          เข้าสู่ระบบ
+        </button>
+      </form>
+
+      <div class="login-foot">
+        <span>ยืนยันสิทธิ์ผ่าน Apps Script</span>
+        <a href="index.html">← กลับหน้าจองลูกค้า</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ADMIN DASHBOARD -->
+  <main id="dashboardView" class="container hidden">
     <header>
       <div>
         <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;">
           <h1>แดชบอร์ดแอดมิน</h1>
           <span id="connBadge" class="badge badge-info"><span class="dot"></span>กำลังเชื่อมต่อ...</span>
         </div>
-        <p class="subtitle">จัดการรายการจองและสรุปยอดจาก Google Sheet (`รายการห้องพัก`)</p>
+        <p class="subtitle">
+          ผู้ใช้งาน: <strong id="adminNameLabel">—</strong> · ข้อมูลจาก Google Sheet (<code>รายการห้องพัก</code>)
+        </p>
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:8px;">
         <button id="refreshBtn" type="button" class="btn btn-primary">ซิงก์ข้อมูลสด</button>
-        <a href="index.html" class="btn">← ไปหน้าจองลูกค้า</a>
+        <a href="index.html" class="btn">หน้าจองลูกค้า</a>
+        <button id="logoutBtn" type="button" class="btn btn-danger">ออกจากระบบ</button>
       </div>
     </header>
 
     <div id="notice" class="notice"></div>
-
     <div id="kpiGrid" class="kpi-grid"></div>
 
     <div class="grid-2">
@@ -125,7 +217,7 @@
           <h2>รายการจองทั้งหมด</h2>
           <p class="subtitle" style="margin-top:2px;">เปลี่ยนสถานะได้ทันที — อัปเดตตรงไปยัง Google Sheet</p>
         </div>
-        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+        <div class="toolbar-inputs">
           <input id="searchInput" class="search" type="search" placeholder="ค้นหารหัสจอง, ชื่อ, ห้อง..." />
           <select id="statusFilter" class="status-select">
             <option value="all">ทุกสถานะ</option>
@@ -139,45 +231,152 @@
       </div>
       <div id="tableWrap" class="table-wrap"></div>
     </div>
-  </div>
+  </main>
 
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbyFdqSl6hGIYL1nTat2rRFOHgBTbWLoA1u8ueI9UxIj70lmRkN7cTqOynEU7Scj9Ath/exec';
+    const TOKEN_KEY = 'room_admin_token';
+    const USER_KEY = 'room_admin_user';
     const STATUSES = ['รอยืนยัน', 'ยืนยันแล้ว', 'เข้าพักแล้ว', 'เช็กเอาต์', 'ยกเลิก'];
     const CONFIRMED = ['ยืนยันแล้ว', 'เข้าพักแล้ว', 'เช็กเอาต์'];
     const BADGE = { 'รอยืนยัน': 'badge-warn', 'ยืนยันแล้ว': 'badge-info', 'เข้าพักแล้ว': 'badge-ok', 'เช็กเอาต์': 'badge-muted', 'ยกเลิก': 'badge-err' };
     const COLOR = { 'รอยืนยัน': '#d97706', 'ยืนยันแล้ว': '#0f766e', 'เข้าพักแล้ว': '#16a34a', 'เช็กเอาต์': '#64748b', 'ยกเลิก': '#dc2626' };
-    let state = { rooms: [], bookings: [] };
+
+    let state = { token: '', user: null, rooms: [], bookings: [] };
+
+    try {
+      state.token = sessionStorage.getItem(TOKEN_KEY) || '';
+      const rawUser = sessionStorage.getItem(USER_KEY);
+      if (rawUser) state.user = JSON.parse(rawUser);
+    } catch (_) {}
 
     function esc(v) {
       return String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
     }
     function fmt(n) { return Number(n || 0).toLocaleString('th-TH'); }
+
+    function showLoginError(msg) {
+      const el = document.getElementById('loginNotice');
+      el.className = 'notice show badge-err';
+      el.textContent = msg;
+    }
+
     function showNotice(msg, kind = 'info') {
       const el = document.getElementById('notice');
       el.className = `notice show badge-${kind}`;
       el.textContent = msg;
     }
 
+    function clearSession() {
+      state.token = '';
+      state.user = null;
+      state.rooms = [];
+      state.bookings = [];
+      try {
+        sessionStorage.removeItem(TOKEN_KEY);
+        sessionStorage.removeItem(USER_KEY);
+      } catch (_) {}
+    }
+
+    function showLoginView(message = '') {
+      document.getElementById('dashboardView').classList.add('hidden');
+      document.getElementById('loginView').classList.remove('hidden');
+      const el = document.getElementById('loginNotice');
+      if (message) {
+        showLoginError(message);
+      } else {
+        el.classList.remove('show');
+      }
+      document.getElementById('loginPassword').value = '';
+    }
+
+    function showDashboardView() {
+      document.getElementById('loginView').classList.add('hidden');
+      document.getElementById('dashboardView').classList.remove('hidden');
+      document.getElementById('adminNameLabel').textContent = (state.user && (state.user.full_name || state.user.username)) || 'Admin';
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const username = document.getElementById('loginUsername').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      const btn = document.getElementById('loginSubmitBtn');
+      document.getElementById('loginNotice').classList.remove('show');
+      btn.disabled = true;
+      btn.textContent = 'กำลังตรวจสอบ...';
+
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'adminLogin', username, password })
+        });
+        const data = await res.json();
+        if (!data.ok) {
+          throw new Error(data.error || 'เข้าสู่ระบบไม่สำเร็จ');
+        }
+        state.token = data.token;
+        state.user = data.user;
+        try {
+          sessionStorage.setItem(TOKEN_KEY, data.token);
+          sessionStorage.setItem(USER_KEY, JSON.stringify(data.user));
+        } catch (_) {}
+        showDashboardView();
+        await loadData();
+      } catch (err) {
+        showLoginError(err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'เข้าสู่ระบบ';
+      }
+    }
+
+    async function handleLogout() {
+      const token = state.token;
+      clearSession();
+      showLoginView();
+      if (token) {
+        try {
+          await fetch(API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'adminLogout', token })
+          });
+        } catch (_) {}
+      }
+    }
+
     async function loadData() {
+      if (!state.token) {
+        showLoginView();
+        return;
+      }
       const badge = document.getElementById('connBadge');
       const btn = document.getElementById('refreshBtn');
       btn.disabled = true;
       badge.className = 'badge badge-info';
       badge.innerHTML = '<span class="dot"></span>กำลังซิงก์...';
       try {
-        const res = await fetch(`${API_URL}?action=dashboard`);
+        const res = await fetch(`${API_URL}?action=dashboard&token=${encodeURIComponent(state.token)}`);
         const data = await res.json();
+        if (data.authError) {
+          clearSession();
+          showLoginView(data.error || 'เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่');
+          return;
+        }
         if (!data.ok) throw new Error(data.error || 'API ตอบกลับผิดพลาด');
         state.rooms = Array.isArray(data.rooms) ? data.rooms : [];
         state.bookings = Array.isArray(data.bookings) ? data.bookings : [];
+        if (data.user) state.user = data.user;
+        document.getElementById('adminNameLabel').textContent = (state.user && (state.user.full_name || state.user.username)) || 'Admin';
         badge.className = 'badge badge-ok';
         badge.innerHTML = '<span class="dot"></span>เชื่อมต่อสด Google Sheet';
+        document.getElementById('notice').classList.remove('show');
         renderAll();
       } catch (err) {
         badge.className = 'badge badge-err';
         badge.innerHTML = '<span class="dot"></span>เชื่อมต่อไม่สำเร็จ';
-        showNotice(`ดึงข้อมูลไม่สำเร็จ: ${err.message} (ตรวจสอบการตั้งค่า Deploy เป็น Anyone)`, 'err');
+        showNotice(`ดึงข้อมูลไม่สำเร็จ: ${err.message}`, 'err');
       } finally {
         btn.disabled = false;
       }
@@ -319,9 +518,19 @@
             const res = await fetch(API_URL, {
               method: 'POST',
               headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-              body: JSON.stringify({ action: 'updateBookingStatus', booking_id: id, status: newStatus })
+              body: JSON.stringify({
+                action: 'updateBookingStatus',
+                token: state.token,
+                booking_id: id,
+                status: newStatus
+              })
             });
             const data = await res.json();
+            if (data.authError) {
+              clearSession();
+              showLoginView(data.error || 'เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่');
+              return;
+            }
             if (!data.ok) throw new Error(data.error || 'อัปเดตไม่สำเร็จ');
             const target = state.bookings.find(b => String(b.booking_id) === String(id));
             if (target) target.status = newStatus;
@@ -336,10 +545,28 @@
     }
 
     function renderAll() { renderKPIs(); renderCharts(); renderTable(); }
+
+    // Events
+    document.getElementById('loginForm').addEventListener('submit', handleLogin);
+    document.getElementById('togglePwBtn').addEventListener('click', () => {
+      const inp = document.getElementById('loginPassword');
+      const btn = document.getElementById('togglePwBtn');
+      const isPw = inp.type === 'password';
+      inp.type = isPw ? 'text' : 'password';
+      btn.textContent = isPw ? 'ซ่อน' : 'แสดง';
+    });
+    document.getElementById('logoutBtn').addEventListener('click', handleLogout);
     document.getElementById('refreshBtn').addEventListener('click', loadData);
     document.getElementById('searchInput').addEventListener('input', renderTable);
     document.getElementById('statusFilter').addEventListener('change', renderTable);
-    loadData();
+
+    // Init
+    if (state.token) {
+      showDashboardView();
+      loadData();
+    } else {
+      showLoginView();
+    }
   </script>
 </body>
 </html>
