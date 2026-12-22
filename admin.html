@@ -134,6 +134,79 @@
     .toolbar-inputs { display: flex; flex-wrap: wrap; gap: 8px; }
     .toolbar-inputs input.search, .toolbar-inputs select.status-select { width: auto; min-width: 170px; font-size: 13px; padding: 6px 10px; }
     table select.status-select { width: auto; font-size: 13px; padding: 5px 8px; }
+
+    /* Modern dashboard upgrade */
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --content: #f8fafc;
+      --border: #e6ebf2;
+      --text: #172033;
+      --muted: #718096;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --shadow: 0 8px 28px rgba(15, 23, 42, .055);
+    }
+    body { background: radial-gradient(circle at 10% 0%, #eaf2ff 0, transparent 32%), var(--bg); }
+    .container { max-width: 1440px; padding-top: 26px; }
+    header, .card, .kpi { border-radius: 18px; box-shadow: var(--shadow); }
+    header { padding: 22px 24px; }
+    header h1 { font-size: 23px; letter-spacing: -.4px; }
+    .subtitle { line-height: 1.65; }
+    .btn { min-height: 38px; transition: .18s ease; }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary { background: linear-gradient(135deg, #2563eb, #0f766e); border-color: transparent; }
+    .btn-primary:hover { background: linear-gradient(135deg, #1d4ed8, #115e59); }
+    .kpi { padding: 20px; transition: transform .18s ease, box-shadow .18s ease; }
+    .kpi:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(15,23,42,.09); }
+    .kpi-val { font-size: clamp(22px, 2.4vw, 29px); letter-spacing: -.5px; }
+    .card { padding: 22px; }
+    .toolbar { align-items: flex-start; }
+    .toolbar-inputs { width: 100%; margin-top: 12px; }
+    .toolbar-inputs input.search { flex: 1 1 240px; width: auto; }
+    .toolbar-inputs input[type="date"] { min-width: 145px; }
+    input.input, input.search, select.status-select {
+      background: #fff; border-color: #dce4ef; min-height: 40px;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    input.input:focus, input.search:focus, select.status-select:focus {
+      outline: none; border-color: #60a5fa; box-shadow: 0 0 0 3px rgba(37,99,235,.12);
+    }
+    table { min-width: 850px; }
+    th { position: sticky; top: 0; z-index: 1; }
+    tbody tr { transition: background .15s; }
+    tbody tr:hover { background: #f8fbff; }
+    td { vertical-align: middle; }
+    .status-select { max-width: 150px; }
+    .table-meta { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-top:14px; color:var(--muted); font-size:13px; }
+    .pagination { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+    .page-btn { min-width:34px; height:34px; border:1px solid var(--border); background:#fff; color:var(--text); border-radius:9px; cursor:pointer; }
+    .page-btn.active { background:#2563eb; border-color:#2563eb; color:#fff; }
+    .page-btn:disabled { opacity:.4; cursor:not-allowed; }
+    .empty-state { padding:38px 18px; text-align:center; color:var(--muted); }
+    .empty-state strong { display:block; color:var(--text); margin-bottom:5px; }
+    .toolbar-label { display:flex; flex-direction:column; gap:5px; font-size:12px; font-weight:600; color:var(--muted); }
+    .toolbar-label select, .toolbar-label input { font:inherit; font-size:13px; color:var(--text); }
+    .sync-time { font-size:11px; color:var(--muted); margin-left:6px; }
+    .notice { border-radius:12px; }
+    button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible {
+      outline:3px solid rgba(37,99,235,.28); outline-offset:2px;
+    }
+    @media (max-width: 640px) {
+      .container { padding: 12px 10px 28px; }
+      header { padding:16px; }
+      header h1 { font-size:19px; }
+      .card { padding:15px; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0,1fr)); gap:9px; }
+      .kpi { padding:13px; }
+      .kpi-val { font-size:20px; }
+      .kpi-sub { font-size:11px; }
+      .toolbar-inputs { display:grid; grid-template-columns:1fr 1fr; }
+      .toolbar-inputs input.search { grid-column:1 / -1; width:100%; }
+      .toolbar-inputs input[type="date"], .toolbar-inputs select.status-select { min-width:0; width:100%; }
+      .table-meta { align-items:flex-start; }
+    }
+
   </style>
 </head>
 <body>
@@ -182,7 +255,7 @@
       <div>
         <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;">
           <h1>แดชบอร์ดแอดมิน</h1>
-          <span id="connBadge" class="badge badge-info"><span class="dot"></span>กำลังเชื่อมต่อ...</span>
+          <span id="connBadge" class="badge badge-info"><span class="dot"></span>กำลังเชื่อมต่อ...</span><span id="syncTime" class="sync-time"></span>
         </div>
         <p class="subtitle">
           ผู้ใช้งาน: <strong id="adminNameLabel">—</strong> · ข้อมูลจาก Google Sheet (<code>รายการห้องพัก</code>)
@@ -219,7 +292,7 @@
         </div>
         <div class="toolbar-inputs">
           <input id="searchInput" class="search" type="search" placeholder="ค้นหารหัสจอง, ชื่อ, ห้อง..." />
-          <select id="statusFilter" class="status-select">
+          <select id="statusFilter" class="status-select" aria-label="กรองตามสถานะ">
             <option value="all">ทุกสถานะ</option>
             <option value="รอยืนยัน">รอยืนยัน</option>
             <option value="ยืนยันแล้ว">ยืนยันแล้ว</option>
@@ -227,6 +300,21 @@
             <option value="เช็กเอาต์">เช็กเอาต์</option>
             <option value="ยกเลิก">ยกเลิก</option>
           </select>
+          <label class="toolbar-label">เช็กอินตั้งแต่
+            <input id="dateFrom" class="search" type="date" aria-label="วันที่เช็กอินเริ่มต้น">
+          </label>
+          <label class="toolbar-label">ถึงวันที่
+            <input id="dateTo" class="search" type="date" aria-label="วันที่เช็กอินสิ้นสุด">
+          </label>
+          <label class="toolbar-label">แสดงต่อหน้า
+            <select id="pageSize" class="status-select" aria-label="จำนวนรายการต่อหน้า">
+              <option value="10">10 รายการ</option>
+              <option value="20" selected>20 รายการ</option>
+              <option value="50">50 รายการ</option>
+              <option value="100">100 รายการ</option>
+            </select>
+          </label>
+          <button id="clearFiltersBtn" type="button" class="btn">ล้างตัวกรอง</button>
         </div>
       </div>
       <div id="tableWrap" class="table-wrap"></div>
@@ -234,6 +322,7 @@
   </main>
 
   <script>
+    // Backend contract retained: adminLogin, adminLogout, dashboard, updateBookingStatus.
     const API_URL = 'https://script.google.com/macros/s/AKfycbyFdqSl6hGIYL1nTat2rRFOHgBTbWLoA1u8ueI9UxIj70lmRkN7cTqOynEU7Scj9Ath/exec';
     const TOKEN_KEY = 'room_admin_token';
     const USER_KEY = 'room_admin_user';
@@ -242,7 +331,7 @@
     const BADGE = { 'รอยืนยัน': 'badge-warn', 'ยืนยันแล้ว': 'badge-info', 'เข้าพักแล้ว': 'badge-ok', 'เช็กเอาต์': 'badge-muted', 'ยกเลิก': 'badge-err' };
     const COLOR = { 'รอยืนยัน': '#d97706', 'ยืนยันแล้ว': '#0f766e', 'เข้าพักแล้ว': '#16a34a', 'เช็กเอาต์': '#64748b', 'ยกเลิก': '#dc2626' };
 
-    let state = { token: '', user: null, rooms: [], bookings: [] };
+    let state = { token: '', user: null, rooms: [], bookings: [], page: 1, pageSize: 20, loading: false, requestId: 0 };
 
     try {
       state.token = sessionStorage.getItem(TOKEN_KEY) || '';
@@ -272,6 +361,8 @@
       state.user = null;
       state.rooms = [];
       state.bookings = [];
+      state.page = 1;
+      state.loading = false;
       try {
         sessionStorage.removeItem(TOKEN_KEY);
         sessionStorage.removeItem(USER_KEY);
@@ -351,14 +442,19 @@
         showLoginView();
         return;
       }
+      if (state.loading) return;
+      state.loading = true;
+      const requestId = ++state.requestId;
       const badge = document.getElementById('connBadge');
       const btn = document.getElementById('refreshBtn');
       btn.disabled = true;
       badge.className = 'badge badge-info';
       badge.innerHTML = '<span class="dot"></span>กำลังซิงก์...';
       try {
-        const res = await fetch(`${API_URL}?action=dashboard&token=${encodeURIComponent(state.token)}`);
+        const res = await fetch(`${API_URL}?action=dashboard&token=${encodeURIComponent(state.token)}`, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
+        if (requestId !== state.requestId) return;
         if (data.authError) {
           clearSession();
           showLoginView(data.error || 'เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่');
@@ -370,7 +466,8 @@
         if (data.user) state.user = data.user;
         document.getElementById('adminNameLabel').textContent = (state.user && (state.user.full_name || state.user.username)) || 'Admin';
         badge.className = 'badge badge-ok';
-        badge.innerHTML = '<span class="dot"></span>เชื่อมต่อสด Google Sheet';
+        badge.innerHTML = '<span class="dot"></span>เชื่อมต่อแล้ว';
+        document.getElementById('syncTime').textContent = `อัปเดต ${new Date().toLocaleTimeString('th-TH', {hour:'2-digit', minute:'2-digit'})}`;
         document.getElementById('notice').classList.remove('show');
         renderAll();
       } catch (err) {
@@ -378,20 +475,23 @@
         badge.innerHTML = '<span class="dot"></span>เชื่อมต่อไม่สำเร็จ';
         showNotice(`ดึงข้อมูลไม่สำเร็จ: ${err.message}`, 'err');
       } finally {
+        state.loading = false;
         btn.disabled = false;
       }
     }
 
     function renderKPIs() {
       const totalRooms = state.rooms.length;
-      const availRooms = state.rooms.filter(r => r.status === 'ว่าง').length;
+      const availRooms = state.rooms.filter(r => String(r.status || '').trim() === 'ว่าง').length;
+      const occupiedRooms = state.rooms.filter(r => String(r.status || '').trim() === 'ไม่ว่าง').length;
+      const maintenanceRooms = state.rooms.filter(r => !['ว่าง', 'ไม่ว่าง'].includes(String(r.status || '').trim())).length;
       const activeBk = state.bookings.filter(b => b.status !== 'ยกเลิก').length;
       const pendingBk = state.bookings.filter(b => b.status === 'รอยืนยัน').length;
       const revConfirmed = state.bookings.filter(b => CONFIRMED.includes(b.status)).reduce((s, b) => s + (Number(b.total_price) || 0), 0);
       const revPending = state.bookings.filter(b => b.status === 'รอยืนยัน').reduce((s, b) => s + (Number(b.total_price) || 0), 0);
 
       const cards = [
-        { label: 'ห้องพักทั้งหมด', val: `${fmt(totalRooms)} ห้อง`, sub: `ปิดปรับปรุง/ไม่ว่าง ${fmt(totalRooms - availRooms)} ห้อง`, color: '#1d4ed8' },
+        { label: 'ห้องพักทั้งหมด', val: `${fmt(totalRooms)} ห้อง`, sub: `ไม่ว่าง ${fmt(occupiedRooms)} · สถานะอื่น/ปิดปรับปรุง ${fmt(maintenanceRooms)} ห้อง`, color: '#1d4ed8' },
         { label: 'ห้องว่างพร้อมจอง', val: `${fmt(availRooms)} ห้อง`, sub: totalRooms ? `${Math.round(availRooms / totalRooms * 100)}% ของทั้งหมด` : '—', color: '#16a34a' },
         { label: 'การจองที่ใช้งาน', val: `${fmt(activeBk)} รายการ`, sub: `รอยืนยัน ${fmt(pendingBk)} รายการ`, color: '#d97706' },
         { label: 'รายได้ที่ยืนยันแล้ว', val: `฿${fmt(revConfirmed)}`, sub: `รอยืนยันอีก ฿${fmt(revPending)}`, color: '#0f766e' }
@@ -468,19 +568,37 @@
     }
 
     function renderTable() {
-      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const q = document.getElementById('searchInput').value.trim().toLocaleLowerCase('th-TH');
       const sf = document.getElementById('statusFilter').value;
+      const dateFrom = document.getElementById('dateFrom').value;
+      const dateTo = document.getElementById('dateTo').value;
       const rMap = new Map(state.rooms.map(r => [String(r.room_id), r]));
+
       const rows = state.bookings.filter(b => {
         if (sf !== 'all' && b.status !== sf) return false;
-        if (q && !`${b.booking_id} ${b.room_id} ${b.guest_name} ${b.guest_phone}`.toLowerCase().includes(q)) return false;
+        const searchable = [b.booking_id, b.room_id, b.guest_name, b.guest_phone, b.status]
+          .map(v => String(v ?? '')).join(' ').toLocaleLowerCase('th-TH');
+        if (q && !searchable.includes(q)) return false;
+        const checkIn = String(b.check_in || '').slice(0, 10);
+        if (dateFrom && (!checkIn || checkIn < dateFrom)) return false;
+        if (dateTo && (!checkIn || checkIn > dateTo)) return false;
         return true;
       });
+
+      const pageSize = Number(document.getElementById('pageSize').value) || 20;
+      state.pageSize = pageSize;
+      const totalPages = Math.max(1, Math.ceil(rows.length / pageSize));
+      state.page = Math.min(Math.max(1, state.page), totalPages);
+      const startIndex = (state.page - 1) * pageSize;
+      const pageRows = rows.slice(startIndex, startIndex + pageSize);
+      const wrap = document.getElementById('tableWrap');
+
       if (!rows.length) {
-        document.getElementById('tableWrap').innerHTML = `<div style="padding:28px;text-align:center;color:var(--muted);">ไม่พบรายการจอง</div>`;
+        wrap.innerHTML = `<div class="empty-state"><strong>ไม่พบรายการจอง</strong><span>ลองเปลี่ยนคำค้นหาหรือล้างตัวกรองเพื่อดูข้อมูลทั้งหมด</span></div>`;
         return;
       }
-      document.getElementById('tableWrap').innerHTML = `
+
+      wrap.innerHTML = `
         <table>
           <thead>
             <tr>
@@ -490,30 +608,57 @@
             </tr>
           </thead>
           <tbody>
-            ${rows.map(b => {
+            ${pageRows.map(b => {
               const room = rMap.get(String(b.room_id));
+              const safeStatus = STATUSES.includes(b.status) ? b.status : '';
               return `<tr>
                 <td style="font-family:monospace;color:var(--muted);">${esc(b.booking_id)}</td>
-                <td><strong>${esc(b.room_id)}</strong><br/><span style="font-size:12px;color:var(--muted);">${esc(room ? room.room_type : '')}</span></td>
-                <td><strong>${esc(b.guest_name)}</strong><br/><span style="font-size:12px;color:var(--muted);">${esc(b.guest_phone)}</span></td>
+                <td><strong>${esc(b.room_id)}</strong><br><span style="font-size:12px;color:var(--muted);">${esc(room ? room.room_type : '')}</span></td>
+                <td><strong>${esc(b.guest_name)}</strong><br><span style="font-size:12px;color:var(--muted);">${esc(b.guest_phone)}</span></td>
                 <td>${esc(b.check_in)} → ${esc(b.check_out)}</td>
                 <td style="text-align:right;">${esc(b.nights)}</td>
                 <td style="text-align:right;font-weight:700;">฿${fmt(b.total_price)}</td>
-                <td><span class="badge ${BADGE[b.status] || 'badge-muted'}">${esc(b.status)}</span></td>
+                <td><span class="badge ${BADGE[b.status] || 'badge-muted'}">${esc(b.status || 'ไม่ระบุ')}</span></td>
                 <td>
-                  <select class="status-select row-status" data-id="${esc(b.booking_id)}">
-                    ${STATUSES.map(st => `<option value="${esc(st)}" ${st === b.status ? 'selected' : ''}>${esc(st)}</option>`).join('')}
+                  <select class="status-select row-status" data-id="${esc(b.booking_id)}" data-old="${esc(safeStatus)}" aria-label="เปลี่ยนสถานะการจอง ${esc(b.booking_id)}">
+                    ${STATUSES.map(st => `<option value="${esc(st)}" ${st === safeStatus ? 'selected' : ''}>${esc(st)}</option>`).join('')}
                   </select>
                 </td>
               </tr>`;
             }).join('')}
           </tbody>
         </table>
+        <div class="table-meta">
+          <span>แสดง ${fmt(startIndex + 1)}–${fmt(Math.min(startIndex + pageSize, rows.length))} จาก ${fmt(rows.length)} รายการ</span>
+          <div class="pagination" aria-label="เปลี่ยนหน้ารายการ">
+            <button class="page-btn" data-page="${state.page - 1}" ${state.page <= 1 ? 'disabled' : ''} aria-label="หน้าก่อนหน้า">‹</button>
+            ${Array.from({length: totalPages}, (_, i) => i + 1)
+              .filter(p => p === 1 || p === totalPages || Math.abs(p - state.page) <= 1)
+              .map(p => `<button class="page-btn ${p === state.page ? 'active' : ''}" data-page="${p}" ${p === state.page ? 'aria-current="page"' : ''}>${p}</button>`).join('')}
+            <button class="page-btn" data-page="${state.page + 1}" ${state.page >= totalPages ? 'disabled' : ''} aria-label="หน้าถัดไป">›</button>
+          </div>
+        </div>
       `;
-      document.querySelectorAll('.row-status').forEach(sel => {
+
+      wrap.querySelectorAll('.page-btn:not(:disabled)').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.page = Number(btn.dataset.page);
+          renderTable();
+        });
+      });
+
+      wrap.querySelectorAll('.row-status').forEach(sel => {
         sel.addEventListener('change', async () => {
           const id = sel.getAttribute('data-id');
+          const oldStatus = sel.getAttribute('data-old') || '';
           const newStatus = sel.value;
+          if (!newStatus || newStatus === oldStatus) return;
+          if (!window.confirm(`ยืนยันเปลี่ยนสถานะรายการ ${id}\nจาก "${oldStatus || 'ไม่ระบุ'}" เป็น "${newStatus}" หรือไม่?`)) {
+            sel.value = oldStatus;
+            return;
+          }
+
+          sel.disabled = true;
           try {
             const res = await fetch(API_URL, {
               method: 'POST',
@@ -525,6 +670,7 @@
                 status: newStatus
               })
             });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
             const data = await res.json();
             if (data.authError) {
               clearSession();
@@ -535,10 +681,11 @@
             const target = state.bookings.find(b => String(b.booking_id) === String(id));
             if (target) target.status = newStatus;
             renderAll();
-            showNotice(`อัปเดตสถานะ ${id} เป็น "${newStatus}" ลง Google Sheet เรียบร้อยแล้ว`, 'ok');
+            showNotice(`อัปเดตสถานะ ${id} เป็น "${newStatus}" เรียบร้อยแล้ว`, 'ok');
           } catch (err) {
             showNotice(`อัปเดตไม่สำเร็จ: ${err.message}`, 'err');
-            renderTable();
+            sel.disabled = false;
+            sel.value = oldStatus;
           }
         });
       });
@@ -557,8 +704,21 @@
     });
     document.getElementById('logoutBtn').addEventListener('click', handleLogout);
     document.getElementById('refreshBtn').addEventListener('click', loadData);
-    document.getElementById('searchInput').addEventListener('input', renderTable);
-    document.getElementById('statusFilter').addEventListener('change', renderTable);
+    ['searchInput', 'statusFilter', 'dateFrom', 'dateTo', 'pageSize'].forEach(id => {
+      document.getElementById(id).addEventListener(id === 'searchInput' ? 'input' : 'change', () => {
+        state.page = 1;
+        renderTable();
+      });
+    });
+    document.getElementById('clearFiltersBtn').addEventListener('click', () => {
+      document.getElementById('searchInput').value = '';
+      document.getElementById('statusFilter').value = 'all';
+      document.getElementById('dateFrom').value = '';
+      document.getElementById('dateTo').value = '';
+      document.getElementById('pageSize').value = '20';
+      state.page = 1;
+      renderTable();
+    });
 
     // Init
     if (state.token) {
